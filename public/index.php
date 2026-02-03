@@ -3,8 +3,9 @@ session_start();
 
 
 
-// ini_set('display_errors', 1);
-error_reporting(E_ALL);
+ini_set('display_errors', 1);
+// ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);error_reporting(E_ALL);
 
 
 header('Content-Type: application/json; charset=utf-8');
@@ -18,6 +19,7 @@ require_once __DIR__ . '/../src/controllers/PopularProducts.php';
 require_once __DIR__ . '/../src/controllers/Clients.php';
 require_once __DIR__ . '/../src/controllers/Users.php'; 
 require_once __DIR__ . '/../src/controllers/Products.php';
+require_once __DIR__ . '/../src/controllers/Order.php';
 
 
 $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
@@ -47,7 +49,16 @@ if ($uri === '/furninest/public/users' && $method === 'POST') {
     exit;
 }
 
+if ($uri === '/furninest/public/users/profile' && $method === 'GET') {
+    $controller = new UsersController();
+    $controller->UserProfile();
+    exit;
+}
+
+
 if ($uri === '/furninest/public/users/check-session' && $method === 'GET') {
+    header('Content-Type: application/json');
+
     $controller = new UsersController();
     
     if (isset($_SESSION['user_id'])) {
@@ -74,6 +85,28 @@ if ($uri === '/furninest/public/productsList' && $method === 'GET') {
     $controller->getAllProducts();
     exit;
 }
+
+if ($uri === '/furninest/public/order' && $method === 'POST') {
+    $controller = new OrdersController();
+    $controller->createOrder();
+    exit;
+}
+
+if ($uri === '/furninest/public/users/update-info' && $method === 'PUT') {
+    $data = json_decode(file_get_contents("php://input"), true);
+
+    $controller = new UsersController();
+    $controller->updateUserInfo($data);
+    exit;
+}
+
+if ($method === 'GET' && preg_match('#^/furninest/public/users/order/(\d+)$#', $uri, $matches)) {
+    $controller = new UsersController();
+    $controller->ordersList($matches[1]);
+    exit;
+}
+
+
 
 http_response_code(404);
 echo json_encode([
